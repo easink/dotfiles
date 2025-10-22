@@ -1,13 +1,13 @@
- # load the keyboard definitions
+# load the keyboard definitions
 
-XKBDIR="$HOME/.xkb"
+XKBDIR="${HOME}/.xkb"
 #XKBMAPFILE="$XKBDIR/keymap/${(%):-%M}"
 XKBMAPFILE="$XKBDIR/keymaps/$(hostname --fqdn)"
-[[ -r "$XKBMAPFILE" ]] || XKBMAPFILE="${XKBMAPFILE%/*}/default"
+[[ -r "${XKBMAPFILE}" ]] || XKBMAPFILE="${XKBMAPFILE%/*}/default"
 
-echo "loading keymap from $XKBMAPFILE"
+echo "loading keymap from ${XKBMAPFILE}"
 
-xkbcomp -I"$XKBDIR" "$XKBMAPFILE" "${DISPLAY%%.*}"
+xkbcomp -I"${XKBDIR}" "${XKBMAPFILE}" "${DISPLAY%%.*}"
 
 unset XKBDIR XKBMAPFILE
 
