@@ -16,3 +16,5 @@ done
 # Add paths
 # export PATH=/usr/local/sbin:/usr/local/bin:${PATH}
 # export PATH="$HOME/bin:$PATH"
+
+[[ -e $HOME/privat/env ]] && source $HOME/privat/env

@@ -1,2 +1,2 @@
 source ~/.zsh/profile
-source ~/.zshrc
+# source ~/.zshrc
