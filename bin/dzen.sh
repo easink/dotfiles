@@ -23,11 +23,11 @@ ICON_DIR="${HOME}/.share/icons/dzen"
 NETWORK_INTERFACE=eth1
 NET_DOWN_MAX=55
 NET_UP_MAX=14
-WLANIF=wlp58s0
+WLANIF=wlp0s20f3
 MAILDIR=~/mail/GmailMain
 
 # Battery config
-BAT_FILEBASE="/sys/class/power_supply/BAT0/charge"
+BAT_FILEBASE="/sys/class/power_supply/BAT0/energy"
 BAT_FULL=$(<${BAT_FILEBASE}_full) # battery charged full
 BAT_LOW=25                        # percentage of battery life marked as low
 BAT_LOWCOL=${COL_WARN}            # color when battery is low
@@ -172,7 +172,7 @@ fbattery() {
 
     ac_online=$(</sys/class/power_supply/AC/online)
     bat_now=$(<${BAT_FILEBASE}_now)   # battery charge status
-    bat_perc=$(($bat_now * 100 / $BAT_FULL))
+    bat_perc=$(((bat_now * 100) / BAT_FULL))
     color=$BAR_FG
     if [[ $ac_online -eq 1 ]]; then
         # AC online
