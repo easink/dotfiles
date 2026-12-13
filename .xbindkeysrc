@@ -37,13 +37,13 @@
    control+shift + q
 
 # Increase volume
-"pactl set-sink-volume @DEFAULT_SINK@ +1000"
+"wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+"
    XF86AudioRaiseVolume
 # Decrease volume
-"pactl set-sink-volume @DEFAULT_SINK@ -1000"
+"wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"
    XF86AudioLowerVolume
 # Mute volume
-"pactl set-sink-mute @DEFAULT_SINK@ toggle"
+"wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
    XF86AudioMute
 
 # Increase backlight
