@@ -116,6 +116,7 @@ RowLayout {
                     lines: [[cl.hist, cl.bar.sevColor(cl.sev, Theme.colFocusFg)]]
                     max: 100
                     slots: 18000 / Config.claude.interval
+                    pad: (cl.histReset - cl.updated / 60000) * 60 / Config.claude.interval // right edge = session reset
                 }
                 Repeater {
                     model: cl.limits
