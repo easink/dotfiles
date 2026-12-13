@@ -5,6 +5,9 @@
 # export FULLNAME="Andreas Rydbrink"
 # export TZ='Europe/Stockholm'
 
+# until claude opencode auth plugin updates
+export ANTHROPIC_CLI_VERSION=2.1.290
+
 # export _Z_DATA=$HOME/.zsh/cache/DIRSTACK
 
 # By default, zsh considers many characters part of a word (e.g., _ and -).
@@ -17,7 +20,7 @@ export LISTPROMPT=""
 # export MAILCHECK=150
 export EDITOR="nvim"
 export VISUAL="nvim"
-export PATH="${PATH}:${HOME}/bin:${HOME}/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin"
+export PATH="${HOME}/bin:${HOME}/.local/bin:${PATH}:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin"
 # export JAVA_HOME="/usr/lib/jvm/java-6-sun"
 # export CLASSPATH=".:$JAVA_HOME/class/:$JAVA_HOME/lib/dt.jar:$JAVA_HOME/lib/tools.jar"
 export XDG_CONFIG_HOME="$HOME/.config"
@@ -33,6 +36,9 @@ if [ $(tty | grep -c pts) -eq 1 ]; then
 fi
 # export TERM="xterm"
 
+# direnv
+eval "$(direnv hook zsh)"
+
 # erlang/elixir
 export ERL_AFLAGS="-kernel shell_history enabled"
 export PATH="${PATH}:${HOME}/.mix/escripts"
@@ -42,7 +48,7 @@ export PATH="${PATH}:${HOME}/.mix/escripts"
 # . "${HOME}/kerl/22.1.1/activate"
 
 # yarn
-# export PATH="${PATH}:$(yarn global bin --offline)"
+export PATH="${PATH}:$(yarn global bin --offline)"
 
 # golang
 # export PATH="${PATH}:${HOME}/go/bin"
@@ -89,6 +95,7 @@ setopt PUSHD_IGNOREDUPS
 export HISTFILE=$HOME/.zsh/cache/HISTFILE
 export HISTSIZE=100000
 export SAVEHIST=102400
+export HISTORY_IGNORE='(ls|cd|pwd|exit|sudo reboot|history|cd -|cd ..)'
 
 setopt SHARE_HISTORY
 setopt EXTENDED_HISTORY
