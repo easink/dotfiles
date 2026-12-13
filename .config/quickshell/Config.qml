@@ -94,9 +94,9 @@ Singleton {
             width: 100,
             coreCharts: true,
             cpuText: false,
-            clock: true,
-            date: true,
-            weather: true,
+            clock: false,
+            date: false,
+            weather: false,
             chartHeight: 64,
             meterHeight: 6,
             interval: 2
