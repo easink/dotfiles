@@ -8,6 +8,10 @@ export LSCOLORS="ExGxBxDxCxEgEdxbxgxcxd"
 alias grep='grep --color'
 export ACK_COLOR_MATCH='red'
 
+# elixir
+alias imix="iex -S mix"
+alias iphx="iex -S mix phx.server"
+
 # git
 alias g="git"
 alias ga="git add"
@@ -40,6 +44,8 @@ alias tls="tmux ls"
 # misc
 alias python=python3
 alias pylint=pylint3
+
+# alias esptool.py=esptool
 
 # Aliases
 #function t() {
