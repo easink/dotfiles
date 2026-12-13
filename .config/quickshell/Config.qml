@@ -26,6 +26,14 @@ Singleton {
             interval: 1,
             tempInterval: 5
         })
+    // memory in use (total minus available), click for details; interval also sets the popup graph's span (60 samples)
+    readonly property var mem: ({
+            enable: true,
+            meter: true,
+            pct: null,
+            levels: [80, 95],
+            interval: 5
+        })
     // pct also shown while charging, levels only on battery
     // interval: seconds between battery graph samples (480 samples); the level itself updates on change
     readonly property var bat: ({

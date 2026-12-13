@@ -417,6 +417,15 @@ PanelWindow {
             visible: Config.cpu.enable
         }
 
+        // Memory in use
+        Mem {
+            bar: root
+            visible: Config.mem.enable
+        }
+        Sep {
+            visible: Config.mem.enable
+        }
+
         // Battery, click for details
         Battery {
             bar: root

@@ -16,10 +16,6 @@ RowLayout {
         }) // GHz
     property var topProcs: [] // [[pct, name]]
 
-    function meminfo(key) {
-        return parseInt((meminfoFile.text().match(new RegExp("^" + key + ":\\s+(\\d+)", "m")) ?? [])[1] ?? 0) / 1048576; // GiB
-    }
-
     spacing: 8
 
     BarIcon {
@@ -52,10 +48,6 @@ RowLayout {
     FileView {
         id: loadavgFile
         path: "/proc/loadavg"
-    }
-    FileView {
-        id: meminfoFile
-        path: "/proc/meminfo"
     }
     Process {
         id: freqProc
@@ -90,7 +82,6 @@ RowLayout {
         triggeredOnStart: true
         onTriggered: {
             loadavgFile.reload();
-            meminfoFile.reload();
             freqProc.running = true;
             topProc.running = true;
         }
@@ -150,26 +141,6 @@ RowLayout {
                 BarText {
                     text: Math.round(cpuWidget.bar.temp / 1000) + "°C"
                     color: cpuWidget.bar.tempColor
-                }
-            }
-            HLine {}
-            Repeater {
-                model: [["memory", cpuWidget.meminfo("MemTotal") - cpuWidget.meminfo("MemAvailable"), cpuWidget.meminfo("MemTotal")], ["swap", cpuWidget.meminfo("SwapTotal") - cpuWidget.meminfo("SwapFree"), cpuWidget.meminfo("SwapTotal")]].filter(m => m[2] > 0)
-                RowLayout {
-                    required property var modelData
-                    spacing: 16
-                    BarText {
-                        Layout.preferredWidth: 150
-                        text: modelData[0]
-                        color: Theme.colMuted
-                    }
-                    Gauge {
-                        implicitWidth: 120
-                        value: modelData[1] / modelData[2]
-                    }
-                    BarText {
-                        text: modelData[1].toFixed(1) + " / " + modelData[2].toFixed(1) + " GiB"
-                    }
                 }
             }
             HLine {}
