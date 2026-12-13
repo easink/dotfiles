@@ -17,6 +17,7 @@ PanelWindow {
     property bool showWeather: true
     property int chartHeight: 40
     property int meterHeight: 6
+    property color chartGreen: "#4e9a06" // Tango dark green, calmer than colFocusFg
 
     property var coreHist: [] // per core: last 60 values, Config.cpu.interval apart
     property string host: ""
@@ -241,7 +242,7 @@ PanelWindow {
         // cpu: total chart + a chart or meter per core
         Chart {
             visible: Config.cpu.enable
-            lines: [[gk.bar.cpuHist, Theme.colFocusFg]]
+            lines: [[gk.bar.cpuHist, gk.chartGreen]]
             label: gk.cpuText ? "cpu " + Math.round(gk.bar.cpu * 100) + "%" : ""
         }
         Repeater {
@@ -249,7 +250,7 @@ PanelWindow {
             Chart {
                 required property int index
                 readonly property var hist: gk.coreHist[index] ?? []
-                lines: [[hist, Theme.colFocusFg]]
+                lines: [[hist, gk.chartGreen]]
                 label: gk.cpuText ? "c" + index + " " + Math.round((hist[hist.length - 1] ?? 0) * 100) + "%" : ""
             }
         }
@@ -269,7 +270,7 @@ PanelWindow {
         }
 
         Chart {
-            lines: [[gk.loadHist, Theme.colFocusFg]]
+            lines: [[gk.loadHist, gk.chartGreen]]
             max: Math.max(1, ...gk.loadHist)
             label: "load " + (gk.loadHist[gk.loadHist.length - 1] ?? 0).toFixed(2) + " · " + gk.procs
         }
@@ -290,7 +291,7 @@ PanelWindow {
         // read green, write orange
         Chart {
             readonly property var last: gk.diskHist[gk.diskHist.length - 1] ?? [0, 0]
-            lines: [[gk.diskHist.map(s => s[0]), Theme.colFocusFg], [gk.diskHist.map(s => s[1]), Theme.colWarn]]
+            lines: [[gk.diskHist.map(s => s[0]), gk.chartGreen], [gk.diskHist.map(s => s[1]), Theme.colWarn]]
             max: Math.max(1048576, ...gk.diskHist.map(s => Math.max(s[0], s[1])))
             label: "r " + gk.bar.fmtRate(last[0]) + " w " + gk.bar.fmtRate(last[1])
         }
@@ -305,7 +306,7 @@ PanelWindow {
         }
         Chart {
             visible: Config.net.enable
-            lines: [[gk.bar.netHist.map(s => s[0]), Theme.colFocusFg], [gk.bar.netHist.map(s => s[1]), Theme.colWarn]]
+            lines: [[gk.bar.netHist.map(s => s[0]), gk.chartGreen], [gk.bar.netHist.map(s => s[1]), Theme.colWarn]]
             max: Math.max(1024, ...gk.bar.netHist.map(s => Math.max(s[0], s[1])))
             label: "↓" + gk.bar.fmtRate(gk.bar.netDown) + " ↑" + gk.bar.fmtRate(gk.bar.netUp)
         }
