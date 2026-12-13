@@ -10,10 +10,9 @@ Singleton {
     //   pct:      percentage next to the icon while the value is in [min, max]; [0, 100] = always, null = never
     //   levels:   [warning, critical] %, colors icon, percentage and meter; critical below warning = low is bad; null = none
     //   interval: seconds between measurements; graphs keep a fixed number of samples, so this also sets their time span
+    // shown only while a local mount is at warning level or above, listed by name; levels null = never shown
     readonly property var disk: ({
             enable: true,
-            meter: true,
-            pct: null,
             levels: [80, 95],
             interval: 60
         })
@@ -26,11 +25,10 @@ Singleton {
             interval: 1,
             tempInterval: 5
         })
-    // memory in use (total minus available), click for details; interval also sets the popup graph's span (60 samples)
+    // memory in use (total minus available), shown only at warning level or above, click for details; levels null = never shown
+    // interval also sets the popup graph's span (60 samples)
     readonly property var mem: ({
             enable: true,
-            meter: true,
-            pct: null,
             levels: [80, 95],
             interval: 5
         })

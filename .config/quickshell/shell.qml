@@ -22,6 +22,7 @@ PanelWindow {
     property int tempMax: 0
     property int tempCrit: 0
     property real disk: 0
+    property var mounts: [] // [[mount point, % used]] of local block-device filesystems
 
     // Network: whichever interface holds the default route
     property string netDev: ""
@@ -65,6 +66,11 @@ PanelWindow {
     function refreshLink() {
         if (netDev)
             linkProc.exec(["iw", "dev", netDev, "link"]);
+    }
+
+    // `df --output=source,pcent,target` -> [[mount point, % used]], real disks only (no tmpfs, efivarfs, loop)
+    function parseDf(text) {
+        return text.split("\n").map(l => l.match(/^(\/dev\/\S+)\s+(\d+)%\s+(.+)$/)).filter(m => m && !m[1].startsWith("/dev/loop")).map(m => [m[3], parseInt(m[2])]);
     }
 
     function parseLink(text) {
@@ -163,6 +169,7 @@ PanelWindow {
 
     Component.onCompleted: {
         console.assert(fmtRate(0) === "0B" && fmtRate(2048) === "2K" && fmtRate(1572864) === "1.5M", "fmtRate self-check failed");
+        console.assert(JSON.stringify(parseDf("Filesystem Use% Mounted on\n/dev/nvme0n1p2  44% /\ntmpfs  1% /run\n/dev/loop0 100% /snap/x\n/dev/sda1  91% /mnt/my disk\n")) === '[["/",44],["/mnt/my disk",91]]', "parseDf self-check failed");
         const l = parseLink("Connected to x\n\tSSID: my net\n\tfreq: 5220.0\n\tsignal: -52 dBm\n\trx bitrate: 400.0 MBit/s VHT\n\ttx bitrate: 6.5 MBit/s");
         const c0 = cpuUsage([], "cpu  10 0 10 80 0 0 0 0\ncpu0 10 0 10 80 0 0 0 0\nintr 1");
         const c1 = cpuUsage(c0.rows, "cpu  20 0 20 160 0 0 0 0\ncpu0 60 0 10 130 0 0 0 0\nintr 2");
@@ -279,9 +286,13 @@ PanelWindow {
 
     Process {
         id: dfProc
-        command: ["df", "--output=pcent", "/"]
+        // -l: local only, and no hanging on an unreachable network mount
+        command: ["df", "-l", "--output=source,pcent,target"]
         stdout: StdioCollector {
-            onStreamFinished: root.disk = parseInt(text.split("\n")[1]) / 100
+            onStreamFinished: {
+                root.mounts = root.parseDf(text);
+                root.disk = (root.mounts.find(m => m[0] === "/")?.[1] ?? 0) / 100;
+            }
         }
     }
 
@@ -399,13 +410,14 @@ PanelWindow {
             Layout.fillHeight: true
         }
 
-        // Disk
+        // Disk, only while a local mount is at warning or above
         Disk {
+            id: diskItem
             bar: root
-            visible: Config.disk.enable
+            visible: Config.disk.enable && warn.length > 0
         }
         Sep {
-            visible: Config.disk.enable
+            visible: diskItem.visible
         }
 
         // CPU, temperature only when hot, click for details
@@ -417,13 +429,14 @@ PanelWindow {
             visible: Config.cpu.enable
         }
 
-        // Memory in use
+        // Memory in use, only at warning or above
         Mem {
+            id: memItem
             bar: root
-            visible: Config.mem.enable
+            visible: Config.mem.enable && sev > 0
         }
         Sep {
-            visible: Config.mem.enable
+            visible: memItem.visible
         }
 
         // Battery, click for details

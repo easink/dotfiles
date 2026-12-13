@@ -1,26 +1,24 @@
 import QtQuick
 import QtQuick.Layouts
 
-// root filesystem usage bar item; settings in Config.disk
+// local mounts at warning level or above, by name; settings in Config.disk
 RowLayout {
     id: diskWidget
     required property var bar // disk data and helpers
-    readonly property int pct: Math.round(bar.disk * 100)
-    readonly property int sev: bar.severity(pct, Config.disk.levels)
+    // [[mount point, % used, severity]]
+    readonly property var warn: bar.mounts.map(m => [m[0], m[1], bar.severity(m[1], Config.disk.levels)]).filter(m => m[2] > 0)
     spacing: 8
 
     BarIcon {
         name: "drive-harddisk-symbolic"
-        color: diskWidget.bar.sevColor(diskWidget.sev, Theme.colFg)
+        color: diskWidget.bar.sevColor(Math.max(0, ...diskWidget.warn.map(m => m[2])), Theme.colFg)
     }
-    BarText {
-        visible: diskWidget.bar.inRange(diskWidget.pct, Config.disk.pct)
-        text: diskWidget.pct + "%"
-        color: diskWidget.bar.sevColor(diskWidget.sev, Theme.colFg)
-    }
-    Gauge {
-        visible: Config.disk.meter
-        value: diskWidget.bar.disk
-        fill: diskWidget.bar.sevColor(diskWidget.sev, Theme.colFocusFg)
+    Repeater {
+        model: diskWidget.warn
+        BarText {
+            required property var modelData
+            text: modelData[0] + " " + modelData[1] + "%"
+            color: diskWidget.bar.sevColor(modelData[2], Theme.colFg)
+        }
     }
 }

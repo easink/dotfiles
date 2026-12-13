@@ -2,7 +2,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 
-// memory bar item, click for details; settings in Config.mem
+// memory bar item, shown only at warning level or above, click for details; settings in Config.mem
 RowLayout {
     id: memWidget
     required property var bar // helpers
@@ -24,15 +24,11 @@ RowLayout {
         color: memWidget.bar.sevColor(memWidget.sev, Theme.colFg)
     }
     BarText {
-        visible: memWidget.bar.inRange(memWidget.pct, Config.mem.pct)
         text: memWidget.pct + "%"
         color: memWidget.bar.sevColor(memWidget.sev, Theme.colFg)
     }
-    Gauge {
-        visible: Config.mem.meter
-        value: memWidget.used
-        fill: memWidget.bar.sevColor(memWidget.sev, Theme.colFocusFg)
-    }
+    onVisibleChanged: if (!visible)
+        memPopup.visible = false
     TapHandler {
         onTapped: memPopup.visible = !memPopup.visible
     }
