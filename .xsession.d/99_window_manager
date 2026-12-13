@@ -1,5 +1,11 @@
 # execute window manager
 
+# remove old, if broken
+old_compiled="${HOME}/.xmonad/xmonad-x86_64-linux"
+ldd "${old_compiled}" | grep 'not found' > /dev/null && rm "${old_compiled}"
+
 exec xmonad
+# exec xmonad-x86_64-linux
+# exec /run/current-system/sw/bin/xmonad
 
 # vim:ft=zsh
