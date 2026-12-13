@@ -1,6 +1,6 @@
 # autostart
 
-unclutter &
-dunst &
+# unclutter &
+# dunst & (quickshell is the notification daemon now, see ~/.config/quickshell/Notifications.qml)
 
 # vim:ft=zsh

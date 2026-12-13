@@ -1,8 +1,6 @@
 # loading top bar
 
-stalonetray -i 16 --icon-gravity E --geometry 3x1-0+0 -bg '#2e3436' --sticky --skip-taskbar &
-~/bin/dzen.sh | dzen2 -e 'onstart=lower' -p -ta r -fn '-*-terminus-medium-*-*-*-14-*-*-*-*-*-iso8859-1' -bg '#2e3436' -fg '#babdb6' -h 16 -w 1872 &
-# width 1232
-# width 1632
+# no hidpi scaling: sizes are real pixels (Xft.dpi 150), and quickshell writes the X11 strut unscaled
+QT_ENABLE_HIGHDPI_SCALING=0 qs &
 
 # vim:ft=zsh
