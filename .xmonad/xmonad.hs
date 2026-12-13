@@ -97,8 +97,8 @@ myManageHook = composeAll [
 myKeys conf@(XConfig {XMonad.modMask = modMask}) = M.fromList $
   [ ((modMask, xK_p), spawn "qs ipc call launcher toggle")
   , ((modMask, xK_o), spawn "qs ipc call launcher pass")
-  , ((modMask .|. shiftMask, xK_plus ), spawn "amixer -q set PCM 2dB+")
-  , ((modMask .|. shiftMask, xK_minus ), spawn "amixer -q set PCM 2dB-")
+  , ((modMask .|. shiftMask, xK_plus ), spawn "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+")
+  , ((modMask .|. shiftMask, xK_minus ), spawn "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-")
   , ((modMask, xK_b), sendMessage ToggleStruts)
 --  , ((0, 0x1008ff12), spawn "amixer -q set Front toggle")
 --  , ((0, 0x1008ff13), spawn "amixer -q set PCM 2dB+")
