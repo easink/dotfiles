@@ -17,7 +17,16 @@ PanelWindow {
     property bool showWeather: true
     property int chartHeight: 40
     property int meterHeight: 6
-    property color chartGreen: "#4e9a06" // Tango dark green, calmer than colFocusFg
+    // GKrellM BlueSteel theme (~/.gkrellm2/themes/BlueSteel/gkrellmrc) on urxvt backgrounds (Solarized, ~/.Xdefaults)
+    property color colBg: "#002b36"
+    property color colFg: "#9c9bb5"
+    property color colLabel: "#ffffff"
+    property color colHost: "#99e38e"
+    property color colChartText: "#efd097"
+    property color colDim: "#073642" // chart background, meter track, lines
+    property color colMeter: "#93dbff"
+    property color chartIn: "#268bd2" // urxvt blue (color4)
+    property color chartOut: "#00b084"
 
     property var coreHist: [] // per core: last 60 values, Config.cpu.interval apart
     property string host: ""
@@ -36,7 +45,7 @@ PanelWindow {
     // own layer, otherwise quickshell shrinks the bar (created later) to make room for this panel
     aboveWindows: false
     implicitWidth: 150
-    color: Theme.colBg
+    color: gk.colBg
 
     Connections {
         target: gk.bar
@@ -64,7 +73,7 @@ PanelWindow {
     component Txt: Text {
         Layout.maximumWidth: gk.width - 12 // the column's margins
         elide: Text.ElideRight
-        color: Theme.colFg
+        color: gk.colFg
         font.family: "Terminus"
         font.pixelSize: 16
     }
@@ -73,12 +82,12 @@ PanelWindow {
     component Row2: RowLayout {
         property string label
         property string value
-        property color valueColor: Theme.colFg
+        property color valueColor: gk.colFg
         Layout.fillWidth: true
         Txt {
             Layout.fillWidth: true
             text: parent.label
-            color: Theme.colMuted
+            color: gk.colLabel
         }
         Txt {
             text: parent.value
@@ -88,10 +97,10 @@ PanelWindow {
 
     component Meter: Rectangle {
         property real value // 0..1
-        property color fill: Theme.colFocusFg
+        property color fill: gk.colMeter
         Layout.fillWidth: true
         implicitHeight: gk.meterHeight
-        color: Theme.colMuted
+        color: gk.colDim
         Rectangle {
             width: parent.width * Math.max(0, Math.min(1, parent.value))
             height: parent.height
@@ -110,6 +119,7 @@ PanelWindow {
         Txt {
             visible: !!parent.label
             text: parent.label
+            color: gk.colChartText
             font.pixelSize: 14
         }
         Canvas {
@@ -120,7 +130,7 @@ PanelWindow {
                 const ctx = getContext("2d");
                 const lines = parent.lines, max = parent.max;
                 ctx.reset();
-                ctx.fillStyle = Theme.colFocusBg;
+                ctx.fillStyle = gk.colDim;
                 ctx.fillRect(0, 0, width, height);
                 ctx.lineWidth = 1.5;
                 const trace = values => {
@@ -153,7 +163,7 @@ PanelWindow {
     component HLine: Rectangle {
         Layout.fillWidth: true
         implicitHeight: 1
-        color: Theme.colMuted
+        color: gk.colDim
     }
 
     Process {
@@ -215,6 +225,7 @@ PanelWindow {
         Txt {
             Layout.alignment: Qt.AlignHCenter
             text: gk.host
+            color: gk.colHost
         }
         Txt {
             visible: gk.showClock
@@ -242,7 +253,7 @@ PanelWindow {
         // cpu: total chart + a chart or meter per core
         Chart {
             visible: Config.cpu.enable
-            lines: [[gk.bar.cpuHist, gk.chartGreen]]
+            lines: [[gk.bar.cpuHist, gk.chartIn]]
             label: gk.cpuText ? "cpu " + Math.round(gk.bar.cpu * 100) + "%" : ""
         }
         Repeater {
@@ -250,7 +261,7 @@ PanelWindow {
             Chart {
                 required property int index
                 readonly property var hist: gk.coreHist[index] ?? []
-                lines: [[hist, gk.chartGreen]]
+                lines: [[hist, gk.chartIn]]
                 label: gk.cpuText ? "c" + index + " " + Math.round((hist[hist.length - 1] ?? 0) * 100) + "%" : ""
             }
         }
@@ -270,7 +281,7 @@ PanelWindow {
         }
 
         Chart {
-            lines: [[gk.loadHist, gk.chartGreen]]
+            lines: [[gk.loadHist, gk.chartIn]]
             max: Math.max(1, ...gk.loadHist)
             label: "load " + (gk.loadHist[gk.loadHist.length - 1] ?? 0).toFixed(2) + " · " + gk.procs
         }
@@ -279,34 +290,34 @@ PanelWindow {
             visible: Config.cpu.enable
             label: "temp"
             value: Math.round(gk.bar.temp / 1000) + "°C"
-            valueColor: gk.bar.tempColor
+            valueColor: gk.bar.tempColor === Theme.colFg ? gk.colFg : gk.bar.tempColor
         }
         Meter {
             visible: Config.cpu.enable
             value: gk.bar.tempCrit ? gk.bar.temp / gk.bar.tempCrit : 0
-            fill: gk.bar.tempColor === Theme.colFg ? Theme.colFocusFg : gk.bar.tempColor
+            fill: gk.bar.tempColor === Theme.colFg ? gk.colMeter : gk.bar.tempColor
         }
         HLine {}
 
-        // read green, write orange
+        // read blue, write teal
         Chart {
             readonly property var last: gk.diskHist[gk.diskHist.length - 1] ?? [0, 0]
-            lines: [[gk.diskHist.map(s => s[0]), gk.chartGreen], [gk.diskHist.map(s => s[1]), Theme.colWarn]]
+            lines: [[gk.diskHist.map(s => s[0]), gk.chartIn], [gk.diskHist.map(s => s[1]), gk.chartOut]]
             max: Math.max(1048576, ...gk.diskHist.map(s => Math.max(s[0], s[1])))
             label: "r " + gk.bar.fmtRate(last[0]) + " w " + gk.bar.fmtRate(last[1])
         }
 
-        // down green, up orange
+        // down blue, up teal
         Txt {
             visible: Config.net.enable
             Layout.fillWidth: true
             elide: Text.ElideRight
             text: gk.bar.netLink.ssid || gk.bar.netDev || "down"
-            color: Theme.colMuted
+            color: gk.colLabel
         }
         Chart {
             visible: Config.net.enable
-            lines: [[gk.bar.netHist.map(s => s[0]), gk.chartGreen], [gk.bar.netHist.map(s => s[1]), Theme.colWarn]]
+            lines: [[gk.bar.netHist.map(s => s[0]), gk.chartIn], [gk.bar.netHist.map(s => s[1]), gk.chartOut]]
             max: Math.max(1024, ...gk.bar.netHist.map(s => Math.max(s[0], s[1])))
             label: "↓" + gk.bar.fmtRate(gk.bar.netDown) + " ↑" + gk.bar.fmtRate(gk.bar.netUp)
         }
@@ -338,12 +349,12 @@ PanelWindow {
             readonly property real secs: b.state === UPowerDeviceState.Discharging ? b.timeToEmpty : b.state === UPowerDeviceState.Charging ? b.timeToFull : 0
             label: UPower.onBattery ? "bat" : "ac"
             value: gk.bar.batPerc + "%" + (secs ? " " + gk.bar.fmtDuration(secs) : "")
-            valueColor: gk.bar.batColor
+            valueColor: gk.bar.batColor === Theme.colFocusFg ? gk.colFg : gk.bar.batColor
         }
         Meter {
             visible: Config.bat.enable
             value: gk.bar.batPerc / 100
-            fill: gk.bar.batColor
+            fill: gk.bar.batColor === Theme.colFocusFg ? gk.colMeter : gk.bar.batColor
         }
 
         Item {
