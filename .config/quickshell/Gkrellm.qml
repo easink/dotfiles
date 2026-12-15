@@ -167,7 +167,7 @@ PanelWindow {
     }
 
     Process {
-        command: ["uname", "-nr"]
+        command: ["uname", "-n"]
         running: true
         stdout: StdioCollector {
             onStreamFinished: gk.host = text.trim()
@@ -183,7 +183,11 @@ PanelWindow {
                 const dt = (now - gk.diskLast.t) / 1000;
                 gk.diskHist = gk.diskHist.concat([[(r - gk.diskLast.r) / dt, (w - gk.diskLast.w) / dt]]).slice(-60);
             }
-            gk.diskLast = { r, w, t: now };
+            gk.diskLast = {
+                r,
+                w,
+                t: now
+            };
         }
     }
     FileView {
