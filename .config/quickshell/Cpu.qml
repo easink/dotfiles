@@ -89,7 +89,7 @@ RowLayout {
 
     PopupFrame {
         id: cpuPopup
-        anchor.item: cpuWidget
+        item: cpuWidget
         implicitWidth: 640
         implicitHeight: cpuCol.implicitHeight + 24
 

@@ -26,8 +26,7 @@ RowLayout {
                         item.secondaryActivate();
                     } else if (mouse.button === Qt.RightButton || item.onlyMenu) {
                         if (item.hasMenu) {
-                            const p = trayIcon.mapToItem(null, 0, trayIcon.height);
-                            item.display(tray.bar, p.x, p.y);
+                            item.display(tray.bar, trayIcon.mapToItem(null, 0, 0).x, tray.bar.height);
                         }
                     } else {
                         item.activate();

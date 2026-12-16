@@ -75,7 +75,7 @@ RowLayout {
 
     PopupFrame {
         id: memPopup
-        anchor.item: memWidget
+        item: memWidget
         implicitWidth: 640
         implicitHeight: memCol.implicitHeight + 24
 

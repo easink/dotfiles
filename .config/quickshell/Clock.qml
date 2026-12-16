@@ -40,7 +40,7 @@ BarText {
             year = clock.date.getFullYear();
         }
 
-        anchor.item: clockText
+        item: clockText
         implicitWidth: calCol.implicitWidth + 24
         implicitHeight: calCol.implicitHeight + 24
         onVisibleChanged: if (visible) {

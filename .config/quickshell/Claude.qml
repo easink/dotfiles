@@ -91,58 +91,49 @@ RowLayout {
         onTriggered: proc.running = true
     }
 
-    PopupWindow {
+    PopupFrame {
         id: popup
-        anchor.item: cl
-        anchor.edges: Edges.Bottom
-        anchor.gravity: Edges.Bottom
+        item: cl
         implicitWidth: col.implicitWidth + 24
         implicitHeight: col.implicitHeight + 24
-        color: Theme.colMuted // 1px border around the inner rectangle
 
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 1
-            color: Theme.colBg
+        ColumnLayout {
+            id: col
+            x: 11
+            y: 11
+            spacing: 8
 
-            ColumnLayout {
-                id: col
-                x: 11
-                y: 11
-                spacing: 8
-
-                LineGraph {
-                    visible: cl.hist.length > 0
-                    lines: [[cl.hist, cl.bar.sevColor(cl.sev, Theme.colFocusFg)]]
-                    max: 100
-                    slots: 18000 / Config.claude.interval
-                    pad: (cl.histReset - cl.updated / 60000) * 60 / Config.claude.interval // right edge = session reset
-                }
-                Repeater {
-                    model: cl.limits
-                    RowLayout {
-                        required property var modelData
-                        readonly property int sev: cl.bar.severity(modelData[1], Config.claude.levels)
-                        spacing: 16
-                        BarText {
-                            Layout.preferredWidth: 150
-                            text: modelData[0]
-                        }
-                        Gauge {
-                            implicitWidth: 120
-                            value: modelData[1] / 100
-                            fill: cl.bar.sevColor(parent.sev, Theme.colFocusFg)
-                        }
-                        BarText {
-                            text: (modelData[1] + "%").padStart(4) + (modelData[2] ? "  resets " + Qt.formatDateTime(new Date(modelData[2]), "ddd HH:mm") : "")
-                            color: cl.bar.sevColor(parent.sev, Theme.colFg)
-                        }
+            LineGraph {
+                visible: cl.hist.length > 0
+                lines: [[cl.hist, cl.bar.sevColor(cl.sev, Theme.colFocusFg)]]
+                max: 100
+                slots: 18000 / Config.claude.interval
+                pad: (cl.histReset - cl.updated / 60000) * 60 / Config.claude.interval // right edge = session reset
+            }
+            Repeater {
+                model: cl.limits
+                RowLayout {
+                    required property var modelData
+                    readonly property int sev: cl.bar.severity(modelData[1], Config.claude.levels)
+                    spacing: 16
+                    BarText {
+                        Layout.preferredWidth: 150
+                        text: modelData[0]
+                    }
+                    Gauge {
+                        implicitWidth: 120
+                        value: modelData[1] / 100
+                        fill: cl.bar.sevColor(parent.sev, Theme.colFocusFg)
+                    }
+                    BarText {
+                        text: (modelData[1] + "%").padStart(4) + (modelData[2] ? "  resets " + Qt.formatDateTime(new Date(modelData[2]), "ddd HH:mm") : "")
+                        color: cl.bar.sevColor(parent.sev, Theme.colFg)
                     }
                 }
-                BarText {
-                    text: cl.limits.length ? "updated " + Qt.formatDateTime(cl.updated, "HH:mm") : "no data (offline, or run Claude Code to renew its login)"
-                    color: Theme.colMuted
-                }
+            }
+            BarText {
+                text: cl.limits.length ? "updated " + Qt.formatDateTime(cl.updated, "HH:mm") : "no data (offline, or run Claude Code to renew its login)"
+                color: Theme.colMuted
             }
         }
     }

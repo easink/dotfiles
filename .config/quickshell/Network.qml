@@ -69,7 +69,7 @@ RowLayout {
     PopupFrame {
         id: netPopup
         readonly property var b: netWidget.bar
-        anchor.item: netWidget
+        item: netWidget
         implicitWidth: 640
         implicitHeight: popupCol.implicitHeight + 24
 

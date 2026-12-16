@@ -10,11 +10,10 @@ RowLayout {
 
     // anchored to whichever weather item was clicked; another item moves it there
     function toggle(item, edges) {
-        const show = !wxPopup.visible || wxPopup.anchor.item !== item;
+        const show = !wxPopup.visible || wxPopup.item !== item;
         wxPopup.visible = false;
-        wxPopup.anchor.item = item;
-        wxPopup.anchor.edges = edges;
-        wxPopup.anchor.gravity = edges;
+        wxPopup.item = item;
+        wxPopup.edges = edges;
         wxPopup.visible = show;
     }
 
@@ -34,7 +33,7 @@ RowLayout {
         id: wxPopup
         readonly property var wx: wxWidget.bar.wx
         readonly property var c: wx?.current
-        anchor.item: wxWidget
+        item: wxWidget
         implicitWidth: wxCol.implicitWidth + 24
         implicitHeight: wxCol.implicitHeight + 24
 

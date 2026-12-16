@@ -38,7 +38,7 @@ RowLayout {
         id: batPopup
         readonly property var battery: batWidget.bar.battery
         readonly property var bat0: batWidget.bar.bat0
-        anchor.item: batWidget
+        item: batWidget
         implicitWidth: 640
         implicitHeight: batCol.implicitHeight + 24
         onVisibleChanged: if (visible)
