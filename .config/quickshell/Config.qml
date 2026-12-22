@@ -59,6 +59,12 @@ Singleton {
             interval: 1,
             linkInterval: 30
         })
+    // now playing: Spotify if it runs, else the playing (or any) MPRIS player; hidden without players, click for controls
+    // maxWidth: pixels of "Artist – Title" in the bar before it is cut off
+    readonly property var media: ({
+            enable: true,
+            maxWidth: 400
+        })
     readonly property var clock: ({
             enable: true
         })

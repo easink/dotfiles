@@ -113,6 +113,17 @@ PanelWindow {
         return (d ? d + "d " : "") + h + "h " + m + "m";
     }
 
+    // seconds -> "m:ss"
+    function fmtTime(s) {
+        s = Math.max(0, Math.floor(s));
+        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    // Spotify first, then the first playing one, then any; null without players
+    function pickPlayer(players) {
+        return players.find(p => /spotify/i.test(p.identity + " " + p.desktopEntry)) ?? players.find(p => p.isPlaying) ?? players[0] ?? null;
+    }
+
     function band(mhz) {
         return mhz < 3000 ? "2.4 GHz" : mhz < 5925 ? "5 GHz" : "6 GHz";
     }
@@ -176,6 +187,9 @@ PanelWindow {
         console.assert(c0.rows.length === 2 && Math.abs(c1.use[0] - 0.2) < 1e-9 && c1.use[1] === 0.5, "cpuUsage self-check failed");
         console.assert(isoWeek(new Date(2026, 11, 12)) === 50 && isoWeek(new Date(2027, 0, 1)) === 53 && isoWeek(new Date(2026, 0, 1)) === 1 && isoWeek(new Date(2024, 11, 30)) === 1, "isoWeek self-check failed");
         console.assert(fmtDuration(3 * 86400 + 2 * 3600 + 5 * 60 + 7) === "3d 2h 5m" && fmtDuration(59) === "0h 0m", "fmtDuration self-check failed");
+        console.assert(fmtTime(187.6) === "3:07" && fmtTime(-1) === "0:00" && fmtTime(3600) === "60:00", "fmtTime self-check failed");
+        const mpv = {identity: "mpv", desktopEntry: "mpv", isPlaying: false}, ff = {identity: "Mozilla Firefox", desktopEntry: "firefox", isPlaying: true}, sp = {identity: "Spotify", desktopEntry: "spotify", isPlaying: false};
+        console.assert(pickPlayer([mpv, ff, sp]) === sp && pickPlayer([mpv, ff]) === ff && pickPlayer([mpv]) === mpv && pickPlayer([]) === null, "pickPlayer self-check failed");
         console.assert(l.ssid === "my net" && l.signal === "-52" && l.freq === "5220" && l.rx === "400.0" && l.tx === "6.5" && band(5220) === "5 GHz", "parseLink self-check failed");
         console.assert(severity(50, [80, 95]) === 0 && severity(80, [80, 95]) === 1 && severity(99, [80, 95]) === 2 && severity(30, [25, 5]) === 0 && severity(25, [25, 5]) === 1 && severity(3, [25, 5]) === 2 && severity(99, null) === 0, "severity self-check failed");
         console.assert(inRange(10, [0, 25]) && !inRange(30, [0, 25]) && !inRange(10, null), "inRange self-check failed");
@@ -408,6 +422,16 @@ PanelWindow {
             id: xmonadBar
             Layout.fillWidth: true
             Layout.fillHeight: true
+        }
+
+        // Now playing, click for art and controls
+        Media {
+            id: mediaItem
+            bar: root
+            visible: !!player
+        }
+        Sep {
+            visible: mediaItem.visible
         }
 
         // Disk, only while a local mount is at warning or above
